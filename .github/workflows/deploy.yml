@@ -80,9 +80,12 @@ jobs:
       # (src/), QA scripts and dev caches are never uploaded.
       - name: Stage deploy payload
         run: |
-          mkdir -p staging
-          rsync -a --exclude '/dev/' --exclude '/cache/' .next staging/.next
+          mkdir -p staging/.next
+          # Trailing slashes are required: without them rsync nests the dir
+          # (staging/.next/.next) and the anchored excludes stop matching.
+          rsync -a --exclude '/dev/' --exclude '/cache/' .next/ staging/.next/
           cp -a public server.js next.config.mjs package.json package-lock.json tsconfig.json staging/
+          test -f staging/.next/BUILD_ID || { echo "::error::staging/.next/BUILD_ID missing"; exit 1; }
           echo "Payload size:" && du -sh staging node_modules
 
       - name: Validate deploy configuration
