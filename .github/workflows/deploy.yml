@@ -125,15 +125,17 @@ jobs:
           if ssh $SSH_OPTS "$DEST" 'command -v rsync >/dev/null 2>&1'; then
             echo "::notice::rsync available on server - incremental deploy"
             RSYNC_SSH="ssh $SSH_OPTS"
+            # Server rsync is 3.1.3 (no --mkpath) - create the target first.
+            ssh $SSH_OPTS "$DEST" "mkdir -p '$TARGET/node_modules'"
             # Preserve server-managed files: .htaccess holds cPanel's
             # Passenger directives, node_modules is synced separately below.
             # (No comments inside the continued command - bash treats
             # "# ..." as a comment and truncates the rsync invocation.)
-            rsync -az --mkpath --delete \
+            rsync -az --delete \
               --exclude '.env*' --exclude 'tmp/' --exclude '*.log' \
               --exclude '.htaccess' --exclude 'node_modules' \
               -e "$RSYNC_SSH" staging/ "$DEST:$TARGET/"
-            rsync -az --mkpath --delete \
+            rsync -az --delete \
               --exclude '.env*' \
               -e "$RSYNC_SSH" node_modules/ "$DEST:$TARGET/node_modules/"
           else
