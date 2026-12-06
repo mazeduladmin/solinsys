@@ -125,9 +125,11 @@ jobs:
           if ssh $SSH_OPTS "$DEST" 'command -v rsync >/dev/null 2>&1'; then
             echo "::notice::rsync available on server - incremental deploy"
             RSYNC_SSH="ssh $SSH_OPTS"
+            # Preserve server-managed files: .htaccess holds cPanel's
+            # Passenger directives, node_modules is synced separately below.
+            # (No comments inside the continued command - bash treats
+            # "# ..." as a comment and truncates the rsync invocation.)
             rsync -az --mkpath --delete \
-              # Preserve server-managed files: .htaccess holds cPanel's
-              # Passenger directives, node_modules is synced separately below.
               --exclude '.env*' --exclude 'tmp/' --exclude '*.log' \
               --exclude '.htaccess' --exclude 'node_modules' \
               -e "$RSYNC_SSH" staging/ "$DEST:$TARGET/"
