@@ -1,0 +1,13 @@
+import puppeteer from "puppeteer-core";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox","--disable-gpu"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1440, height: 900 });
+await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+const logs = [];
+page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") logs.push(`[${m.type()}] ${m.text()}`); });
+page.on("pageerror", (e) => logs.push("PAGEERROR: " + e.message));
+await page.goto("http://localhost:3001/", { waitUntil: "networkidle2", timeout: 120000 });
+await sleep(4000);
+console.log(logs.join("\n\n---\n\n").slice(0, 6000));
+await browser.close();

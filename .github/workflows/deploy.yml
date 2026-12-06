@@ -1,0 +1,162 @@
+name: Deploy to Spaceship
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # manual re-deploy from the Actions tab
+
+# Never run two deploys at once; don't cancel a deploy that's mid-transfer.
+concurrency:
+  group: spaceship-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      # --- Connection (repository secrets) --------------------------------
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '21098' }} # Spaceship's documented SSH port
+      APP_PATH: ${{ secrets.APP_PATH }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # NEXT_PUBLIC_* values are inlined into the bundle at build time, so
+      # they come from repository *variables* and are written to .env.production
+      # here. Empty variables are skipped so the site keeps its placeholder
+      # fallbacks instead of rendering blank strings.
+      - name: Generate build-time env from repository variables
+        env:
+          V_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+          V_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
+          V_ADDRESS: ${{ vars.NEXT_PUBLIC_CONTACT_ADDRESS }}
+          V_MAPS_EMBED: ${{ vars.NEXT_PUBLIC_MAPS_EMBED_URL }}
+          V_MAPS_LINK: ${{ vars.NEXT_PUBLIC_MAPS_LINK_URL }}
+        run: |
+          rm -f .env.production
+          add_var() {
+            if [ -n "$2" ]; then
+              printf '%s=%s\n' "$1" "$2" >> .env.production
+            fi
+          }
+          add_var NEXT_PUBLIC_CONTACT_EMAIL   "$V_EMAIL"
+          add_var NEXT_PUBLIC_CONTACT_PHONE   "$V_PHONE"
+          add_var NEXT_PUBLIC_CONTACT_ADDRESS "$V_ADDRESS"
+          add_var NEXT_PUBLIC_MAPS_EMBED_URL  "$V_MAPS_EMBED"
+          add_var NEXT_PUBLIC_MAPS_LINK_URL   "$V_MAPS_LINK"
+          if [ -f .env.production ]; then
+            echo "Build-time env keys: $(cut -d= -f1 .env.production | paste -sd, -)"
+          else
+            echo "No repository variables set - placeholder text will be built in."
+          fi
+
+      - name: Build
+        run: npm run build
+
+      - name: Drop dev dependencies
+        run: npm prune --omit=dev
+
+      # The server needs: the production half of .next, public/, server.js,
+      # next.config.ts, package.json and the pruned node_modules. Source files
+      # (src/), QA scripts and dev caches are never uploaded.
+      - name: Stage deploy payload
+        run: |
+          mkdir -p staging
+          rsync -a --exclude '/dev/' --exclude '/cache/' .next staging/.next
+          cp -a public server.js next.config.ts package.json package-lock.json tsconfig.json staging/
+          echo "Payload size:" && du -sh staging node_modules
+
+      - name: Validate deploy configuration
+        run: |
+          fail=0
+          for v in SSH_HOST SSH_USERNAME SSH_PRIVATE_KEY APP_PATH; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Missing required repository secret: $v"
+              fail=1
+            fi
+          done
+          # Refuse anything that is not safely inside a home directory, so a
+          # misconfigured APP_PATH can never rsync --delete the whole account.
+          case "$APP_PATH" in
+            /home/*/*) : ;;
+            *)
+              echo "::error::APP_PATH must look like /home/<user>/<app> (got: '$APP_PATH')"
+              fail=1
+              ;;
+          esac
+          exit $fail
+
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+
+      # Spaceship's jailed shell does not always ship rsync; fall back to a
+      # tar pipe over SSH, which only needs tar (always present).
+      - name: Deploy files
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/id_deploy -p $SSH_PORT -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes"
+          DEST="$SSH_USERNAME@$SSH_HOST"
+          TARGET="$APP_PATH"
+
+          echo "Connecting to $DEST (port $SSH_PORT), target $TARGET"
+
+          if ssh $SSH_OPTS "$DEST" 'command -v rsync >/dev/null 2>&1'; then
+            echo "::notice::rsync available on server - incremental deploy"
+            RSYNC_SSH="ssh $SSH_OPTS"
+            rsync -az --mkpath --delete \
+              --exclude '.env*' --exclude 'tmp/' --exclude '*.log' \
+              -e "$RSYNC_SSH" staging/ "$DEST:$TARGET/"
+            rsync -az --mkpath --delete \
+              --exclude '.env*' \
+              -e "$RSYNC_SSH" node_modules/ "$DEST:$TARGET/node_modules/"
+          else
+            echo "::notice::rsync unavailable on server - falling back to tar over SSH (full upload)"
+            tar czf - -C staging . | ssh $SSH_OPTS "$DEST" "mkdir -p '$TARGET' && tar xzf - -C '$TARGET'"
+            tar czf - -C node_modules . | ssh $SSH_OPTS "$DEST" "mkdir -p '$TARGET/node_modules' && tar xzf - -C '$TARGET/node_modules'"
+          fi
+
+      # Passenger (cPanel "Setup Node.js App") reloads the app on the next
+      # request after tmp/restart.txt changes.
+      - name: Restart Passenger app
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/id_deploy -p $SSH_PORT -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes"
+          ssh $SSH_OPTS "$SSH_USERNAME@$SSH_HOST" \
+            "mkdir -p '$APP_PATH/tmp' && touch '$APP_PATH/tmp/restart.txt' && echo 'restart.txt touched - Passenger will reload'"
+
+      # Non-fatal: if DNS for solinsys.com has not propagated yet (first
+      # deploy), the workflow still succeeds and prints a warning instead.
+      - name: Verify site is serving
+        continue-on-error: true
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://solinsys.com/ 2>/dev/null || echo 000)
+            if [ "$code" = "200" ]; then
+              echo "Site is up - HTTP $code"
+              exit 0
+            fi
+            echo "Attempt $i/10 -> HTTP $code"
+            sleep 6
+          done
+          echo "::warning::https://solinsys.com is not returning HTTP 200 yet. If you just pointed DNS, wait for propagation; otherwise check the app status in cPanel (Setup Node.js App) and the deploy logs above."
