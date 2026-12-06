@@ -126,7 +126,8 @@ jobs:
             echo "::notice::rsync available on server - incremental deploy"
             RSYNC_SSH="ssh $SSH_OPTS"
             rsync -az --mkpath --delete \
-              --exclude '.env*' --exclude 'tmp/' --exclude '*.log' \
+              # .htaccess holds cPanel's Passenger directives - never delete it
+              --exclude '.env*' --exclude 'tmp/' --exclude '*.log' --exclude '.htaccess' \
               -e "$RSYNC_SSH" staging/ "$DEST:$TARGET/"
             rsync -az --mkpath --delete \
               --exclude '.env*' \
