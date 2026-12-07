@@ -158,6 +158,8 @@ export function SiteHeader() {
               key={openMenu}
               item={navigation.find((n) => n.label === openMenu)!}
               onClose={() => setOpenMenu(null)}
+              onHoverEnter={cancelClose}
+              onHoverLeave={scheduleClose}
             />
           )}
         </AnimatePresence>
@@ -227,7 +229,17 @@ function NavButton({
 /* Mega menu panel                                                     */
 /* ------------------------------------------------------------------ */
 
-function MegaMenu({ item, onClose }: { item: NavItem; onClose: () => void }) {
+function MegaMenu({
+  item,
+  onClose,
+  onHoverEnter,
+  onHoverLeave,
+}: {
+  item: NavItem;
+  onClose: () => void;
+  onHoverEnter: () => void;
+  onHoverLeave: () => void;
+}) {
   const reduced = useReducedMotion();
   const children = item.children ?? [];
   const half = Math.ceil(children.length / 2);
@@ -240,7 +252,8 @@ function MegaMenu({ item, onClose }: { item: NavItem; onClose: () => void }) {
       exit={reduced ? undefined : { opacity: 0, y: 8 }}
       transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
       className="absolute inset-x-0 top-full hidden border-t border-line/60 bg-white/95 shadow-[0_40px_80px_-40px_rgb(7_22_38/0.45)] backdrop-blur-xl lg:block"
-      onMouseLeave={onClose}
+      onMouseEnter={onHoverEnter}
+      onMouseLeave={onHoverLeave}
     >
       <div className="container-x py-7">
         <div className="grid grid-cols-12 gap-8">
