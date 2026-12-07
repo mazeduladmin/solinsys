@@ -19,7 +19,9 @@ export const site = {
 export const contact = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "support@solinsys.com",
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "[phone number]",
-  address: process.env.NEXT_PUBLIC_CONTACT_ADDRESS ?? "[office address]",
+  address:
+    process.env.NEXT_PUBLIC_CONTACT_ADDRESS ??
+    "F-18, Zakir Hossain Road, Mohammadpur, Dhaka",
   hours: "Sunday – Thursday · 9:00 – 18:00",
   mapsEmbedUrl: process.env.NEXT_PUBLIC_MAPS_EMBED_URL ?? "",
   mapsLinkUrl: process.env.NEXT_PUBLIC_MAPS_LINK_URL ?? "",
