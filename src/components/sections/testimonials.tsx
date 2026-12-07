@@ -37,13 +37,8 @@ function QuoteCard({ t }: { t: Testimonial }) {
         </span>
         <div className="min-w-0">
           <p className="truncate font-semibold text-navy">{t.name}</p>
-          <p className="truncate text-sm text-muted">
-            {t.designation} · {t.organisation}
-          </p>
+          <p className="truncate text-sm text-muted">{t.designation}</p>
         </div>
-        <span className="ml-auto shrink-0 rounded-full border border-line bg-surface px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-wider text-muted">
-          Demo
-        </span>
       </figcaption>
     </figure>
   );
@@ -96,13 +91,6 @@ export function Testimonials() {
             </span>
           }
         />
-
-        <div className="mt-7 flex justify-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-center text-[0.78rem] font-medium text-amber-800">
-            Demo content — placeholder testimonials to be replaced with verified client feedback
-            before launch.
-          </p>
-        </div>
 
         {/* Slider */}
         <div

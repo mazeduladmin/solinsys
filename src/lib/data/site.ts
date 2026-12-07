@@ -17,7 +17,7 @@ export const site = {
  * with environment variables) — every component reads from this single source.
  */
 export const contact = {
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "[company email]",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "support@solinsys.com",
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "[phone number]",
   address: process.env.NEXT_PUBLIC_CONTACT_ADDRESS ?? "[office address]",
   hours: "Sunday – Thursday · 9:00 – 18:00",

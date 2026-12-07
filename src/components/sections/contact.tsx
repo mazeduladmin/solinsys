@@ -190,8 +190,8 @@ export function Contact() {
                   Prefer to reach us directly?
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-white/55">
-                  Use whichever channel suits you. Contact details below are placeholders
-                  pending confirmation of the company&apos;s official information.
+                  Use whichever channel suits you. Our support email is live — phone and
+                  office details are placeholders pending confirmation.
                 </p>
 
                 <ul className="mt-7 space-y-4">

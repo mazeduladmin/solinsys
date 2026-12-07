@@ -148,17 +148,40 @@ await run("mobile", { width: 390, height: 844, deviceScaleFactor: 2, isMobile: t
     Boolean(document.querySelector("header .absolute.inset-x-0.top-full")),
   );
 
-  // portfolio filter
+  // portfolio filters
   await page.evaluate(() => document.getElementById("work")?.scrollIntoView());
   await sleep(900);
-  const filterBtns = await page.$$("#work button[aria-pressed]");
+  const filterBtns = await page.$$("#work [role='group'] button");
   interactions.filterButtons = filterBtns.length;
+  interactions.cardsAll = await page.evaluate(
+    () => document.querySelectorAll("#work article").length,
+  );
   if (filterBtns[3]) {
     await filterBtns[3].click();
     await sleep(900);
     interactions.cardsAfterFilter = await page.evaluate(
       () => document.querySelectorAll("#work article").length,
     );
+    await filterBtns[0].click();
+    await sleep(700);
+  }
+  interactions.noDemoLabels = await page.evaluate(
+    () => !document.getElementById("work")?.innerText.toLowerCase().includes("demo"),
+  );
+
+  // PUMS gallery dots
+  const dots = await page.$$("#work article button[aria-label*='screenshot']");
+  interactions.galleryDots = dots.length;
+  if (dots[2]) {
+    const before = await page.evaluate(
+      () => document.querySelector("#work article img")?.getAttribute("src") || "",
+    );
+    await dots[2].click();
+    await sleep(700);
+    const after = await page.evaluate(
+      () => document.querySelector("#work article img")?.getAttribute("src") || "",
+    );
+    interactions.gallerySwitched = Boolean(before && after && before !== after);
   }
 
   // View Project toggle
@@ -169,7 +192,7 @@ await run("mobile", { width: 390, height: 844, deviceScaleFactor: 2, isMobile: t
     await page.evaluate((b) => b && b.click(), viewBtn);
     await sleep(700);
     interactions.projectExpanded = await page.evaluate(
-      () => document.body.innerText.includes("not a delivered client project"),
+      () => document.getElementById("work")?.innerText.includes("role middleware") || false,
     );
   }
 
@@ -179,11 +202,15 @@ await run("mobile", { width: 390, height: 844, deviceScaleFactor: 2, isMobile: t
   const next = await page.evaluateHandle(() =>
     [...document.querySelectorAll("#testimonials button")].find((b) => /next/i.test(b.getAttribute("aria-label") || "")),
   );
-  const quoteBefore = await page.evaluate(() => document.querySelector("#testimonials blockquote, #testimonials p")?.textContent?.slice(0, 40));
+  const quoteBefore = await page.evaluate(() => document.querySelector("#testimonials blockquote p")?.textContent?.slice(0, 40));
   await page.evaluate((b) => b && b.click(), next);
   await sleep(800);
-  const quoteAfter = await page.evaluate(() => document.querySelector("#testimonials blockquote, #testimonials p")?.textContent?.slice(0, 40));
+  const quoteAfter = await page.evaluate(() => document.querySelector("#testimonials blockquote p")?.textContent?.slice(0, 40));
   interactions.carouselChanged = quoteBefore !== quoteAfter;
+  interactions.testimonialsClean = await page.evaluate(() => {
+    const text = (document.getElementById("testimonials")?.innerText || "").toLowerCase();
+    return !text.includes("demo") && !text.includes("organisation") && !text.includes("client name");
+  });
 
   // service → contact preselect
   await page.evaluate(() => document.getElementById("services")?.scrollIntoView());

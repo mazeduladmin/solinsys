@@ -29,8 +29,9 @@ export default function TermsOfServicePage() {
         <p className={`mt-4 text-sm ${p}`}>Last updated: December 2026</p>
 
         <p className={`mt-6 rounded-xl border border-line bg-white p-4 text-sm italic ${p}`}>
-          Draft template — to be reviewed by legal counsel before publication. Contact
-          details are placeholders pending final confirmation.
+          Draft template — to be reviewed by legal counsel before publication. Phone and
+          office contact details are placeholders pending final confirmation (support
+          email: support@solinsys.com).
         </p>
 
         <Link

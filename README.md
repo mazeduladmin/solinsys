@@ -8,8 +8,10 @@ terms of service) and a contact API endpoint.
 
 > **Honest by design:** no company history, addresses, registration numbers,
 > client names or contact details have been invented. Everything that would
-> normally be factual is either a clearly marked placeholder or demo content
-> flagged in the UI — see [Placeholders](#placeholders-awaiting-real-company-data).
+> normally be factual is either a clearly marked placeholder or clearly marked
+> demo content — see [Placeholders](#placeholders-awaiting-real-company-data).
+> The Work section leads with one real project (PUMS) shown through screenshots
+> captured from the running system.
 
 ## Tech stack
 
@@ -130,8 +132,8 @@ src/
     │   ├── process.ts          # development-process steps
     │   ├── reasons.ts          # "why choose us" points
     │   ├── tech-stack.ts       # technology categories & logos
-    │   ├── projects.ts         # portfolio entries (demo-flagged)
-    │   └── testimonials.ts     # client quotes (demo-flagged)
+    │   ├── projects.ts         # portfolio entries (PUMS = real screenshots; others flagged)
+    │   └── testimonials.ts     # client quotes (placeholder names, name + designation only)
     └── utils.ts                # cn() class joiner, scrollToId()
 ```
 
@@ -149,7 +151,7 @@ content):
 7. **Our development process** — Discover → Strategize → Design → Develop → Deploy & Support
 8. **Why choose Solinsys** — differentiators on a dark band
 9. **Technology stack** — frontend/backend/mobile/database/cloud/design logos
-10. **Featured projects / portfolio** — filterable project cards
+10. **Featured projects / portfolio** — filterable project cards with screenshot images (PUMS leads with a 5-shot gallery)
 11. **Innovation showcase** — AI, cloud and automation capabilities
 12. **Client testimonials** — quote cards
 13. **Call to action** — conversion banner
@@ -166,13 +168,18 @@ changes are needed.
 Content rules observed throughout:
 
 - **No invented facts.** Company history, addresses, registration numbers,
-  legal claims and contact details are never fabricated. Contact fields are
-  placeholders (`[company email]`, `[phone number]`, `[office address]`)
-  until real data is supplied.
-- **Demo content is marked.** Portfolio entries carry a `demo: true` flag and
-  are labelled as demo concepts — they are never presented as delivered client
-  work. Testimonials are demo quotes with placeholder names/organisations and
-  are flagged in the UI.
+  legal claims and contact details are never fabricated. The support email
+  (`support@solinsys.com`) is the one real contact detail; the rest are
+  placeholders (`[phone number]`, `[office address]`) until real data is
+  supplied.
+- **Portfolio leads with real work.** PUMS (Post Office Uddokta Management
+  System) is shown through screenshots captured from the running system, with
+  no client organisation named. The remaining entries are concept projects
+  illustrated with purpose-built interface images; they carry a `demo: true`
+  flag in the data model but are not labelled in the UI.
+- **Testimonials use placeholder identities.** Quotes carry realistic
+  placeholder names showing name and designation only — no organisation is
+  recorded — and are flagged as placeholder content in the data model.
 - The technology list is presented for reference only and does not imply
   partnerships or endorsements.
 
@@ -236,11 +243,11 @@ These must be replaced before launch — none of them have been invented:
 
 | Item                             | Where                                            | Current state                          |
 | -------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| Email, phone, office address     | `src/lib/data/site.ts` (`contact`) or env vars   | `[company email]` / `[phone number]` / `[office address]` |
+| Email, phone, office address     | `src/lib/data/site.ts` (`contact`) or env vars   | email = `support@solinsys.com` (real); `[phone number]` / `[office address]` |
 | Google Maps embed & link         | `NEXT_PUBLIC_MAPS_EMBED_URL`, `NEXT_PUBLIC_MAPS_LINK_URL` | empty — map hidden until set   |
 | Social media links               | `src/lib/data/site.ts` (`socials`)               | all `#`                                |
-| Portfolio projects               | `src/lib/data/projects.ts`                       | demo concepts, flagged `demo: true`    |
-| Client testimonials              | `src/lib/data/testimonials.ts`                   | demo quotes, flagged in UI             |
+| Portfolio projects               | `src/lib/data/projects.ts`                       | PUMS = real screenshots (`public/images/work/`); other entries flagged `demo: true`, illustrated with generated interface images |
+| Client testimonials              | `src/lib/data/testimonials.ts`                   | placeholder names (name + designation only, no organisation); flagged in the data model |
 | Legal review                     | `/privacy-policy`, `/terms-of-service`           | draft templates, marked for counsel; governing-law jurisdiction is `[jurisdiction to be confirmed]` |
 | Contact form delivery            | `CONTACT_WEBHOOK_URL` / `CONTACT_RECIPIENT`      | not configured — logged only           |
 | Business hours                   | `src/lib/data/site.ts` (`contact.hours`)         | verify before launch                   |

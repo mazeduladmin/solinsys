@@ -133,7 +133,8 @@ export function SiteFooter() {
             </a>
 
             <p className="mt-4 text-[0.7rem] leading-relaxed text-white/35">
-              Contact details are placeholders pending final confirmation from the company.
+              Support email is live; phone and office details are placeholders pending
+              final confirmation from the company.
             </p>
           </div>
         </div>
