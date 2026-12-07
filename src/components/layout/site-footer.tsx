@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail, MapPin, Phone, Clock } from "lucide-react";
+import { ArrowUpRight, LifeBuoy, Mail, MapPin, Phone, Clock } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { site, contact, socials, legal, buildYear } from "@/lib/data/site";
 import { services } from "@/lib/data/services";
@@ -123,6 +123,10 @@ export function SiteFooter() {
               <li className="flex items-start gap-3">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-cyan/80" aria-hidden="true" />
                 <span>{contact.hours}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <LifeBuoy className="mt-0.5 h-4 w-4 shrink-0 text-cyan/80" aria-hidden="true" />
+                <span>Support: {contact.support}</span>
               </li>
             </ul>
 

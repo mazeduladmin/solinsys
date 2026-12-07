@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  LifeBuoy,
   Mail,
   MapPin,
   Phone,
@@ -152,6 +153,7 @@ export function Contact() {
       : []),
     { icon: MapPin, label: "Office", value: contact.address, href: contact.mapsLinkUrl || undefined },
     { icon: Clock, label: "Hours", value: contact.hours },
+    { icon: LifeBuoy, label: "Support", value: `${contact.support} support` },
   ];
 
   return (

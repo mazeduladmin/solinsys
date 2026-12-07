@@ -22,7 +22,8 @@ export const contact = {
   address:
     process.env.NEXT_PUBLIC_CONTACT_ADDRESS ??
     "F-18, Zakir Hossain Road, Mohammadpur, Dhaka",
-  hours: "Sunday – Thursday · 9:00 – 18:00",
+  hours: "Saturday – Thursday · 9:00 AM – 9:00 PM",
+  support: "24/7",
   mapsEmbedUrl: process.env.NEXT_PUBLIC_MAPS_EMBED_URL ?? "",
   mapsLinkUrl: process.env.NEXT_PUBLIC_MAPS_LINK_URL ?? "",
 } as const;
