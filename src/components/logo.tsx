@@ -1,65 +1,30 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Solinsys brand mark — an engineered hexagon (systems architecture) with an
- * internal node network (connected solutions). Original vector artwork.
+ * Solinsys brand mark — the official logo artwork (public/images/logo.png),
+ * shared with the favicon so the site and browser tab always match.
  */
 
 type MarkProps = {
   className?: string;
-  /** Unique gradient id — required when several marks share a page. */
+  /** Unique gradient id — kept for API compatibility; unused with the raster mark. */
   id?: string;
-  /** Draw the hexagon frame. */
+  /** Kept for API compatibility; the raster mark has no separate frame. */
   framed?: boolean;
 };
 
-export function LogoMark({ className, id = "solinsys-mark", framed = true }: MarkProps) {
+export function LogoMark({ className }: MarkProps) {
   return (
-    <svg
-      viewBox="0 0 44 44"
-      role="img"
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/images/logo.png"
+      alt=""
       aria-hidden="true"
-      focusable="false"
-      className={cn("h-9 w-9", className)}
-    >
-      <defs>
-        <linearGradient id={`${id}-stroke`} x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#22D3EE" />
-          <stop offset="52%" stopColor="#3B82F6" />
-          <stop offset="100%" stopColor="#7C3AED" />
-        </linearGradient>
-        <linearGradient id={`${id}-node`} x1="12" y1="10" x2="34" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#67E8F9" />
-          <stop offset="100%" stopColor="#2563EB" />
-        </linearGradient>
-      </defs>
-
-      {framed && (
-        <path
-          d="M22 2.6 38.4 12.1v19L22 40.6 5.6 31.2v-19L22 2.6Z"
-          fill="none"
-          stroke={`url(#${id}-stroke)`}
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
-      )}
-
-      {/* Internal network: centre hub linked to three vertices */}
-      <g stroke={`url(#${id}-stroke)`} strokeWidth="2" strokeLinecap="round">
-        <path d="M22 22 22 9.4" />
-        <path d="M22 22 11.2 28.2" />
-        <path d="M22 22 32.8 28.2" />
-      </g>
-
-      {/* Nodes */}
-      <g fill={`url(#${id}-node)`}>
-        <circle cx="22" cy="22" r="4.4" />
-        <circle cx="22" cy="9.4" r="2.5" />
-        <circle cx="11.2" cy="28.2" r="2.5" />
-        <circle cx="32.8" cy="28.2" r="2.5" />
-      </g>
-      <circle cx="22" cy="22" r="1.6" fill="#04101F" fillOpacity="0.55" />
-    </svg>
+      width={36}
+      height={36}
+      decoding="async"
+      className={cn("h-9 w-9 shrink-0 object-contain", className)}
+    />
   );
 }
 

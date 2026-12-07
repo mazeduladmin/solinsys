@@ -109,7 +109,9 @@ src/
 │   ├── layout.tsx              # Root layout: fonts, global metadata, Organization JSON-LD, header/footer
 │   ├── page.tsx                # Home page — composes the 13 content sections
 │   ├── globals.css             # Tailwind v4 theme tokens + component utilities
-│   ├── icon.svg                # Brand favicon (served automatically by Next.js)
+│   ├── icon.png                # Brand favicon (served automatically by Next.js)
+│   ├── favicon.ico             # Multi-size ICO generated from icon.png
+│   ├── apple-icon.png          # Apple touch icon (180×180)
 │   ├── opengraph-image.tsx     # Generated OG image
 │   ├── not-found.tsx           # 404 page
 │   ├── sitemap.ts              # sitemap.xml (/, /privacy-policy, /terms-of-service)
