@@ -39,7 +39,7 @@ npm run lint       # ESLint
 
 Optional configuration lives in `.env.local` — copy `.env.example` and fill in
 the values you need. The site runs with zero environment variables set
-(placeholders are shown instead).
+(built-in defaults are used; the phone number stays hidden until configured).
 
 ## Deploying to Spaceship Web Hosting
 
@@ -83,7 +83,7 @@ workflow was verified locally: build passes, lint is clean, and
    Optional **variables** (same page, "Variables" tab) — inlined into the
    bundle at build time: `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`,
    `NEXT_PUBLIC_CONTACT_ADDRESS`, `NEXT_PUBLIC_MAPS_EMBED_URL`,
-   `NEXT_PUBLIC_MAPS_LINK_URL`. Unset variables fall back to placeholder text.
+   `NEXT_PUBLIC_MAPS_LINK_URL`. Unset variables fall back to built-in defaults.
 5. Push to `main` — the **Deploy to Spaceship** action builds, lints,
    uploads the production payload (`.next` without dev/cache, `public/`,
    `server.js`, `node_modules`) and touches `tmp/restart.txt` so Passenger
@@ -169,9 +169,9 @@ Content rules observed throughout:
 
 - **No invented facts.** Company history, addresses, registration numbers,
   legal claims and contact details are never fabricated. The support email
-  (`support@solinsys.com`) is the one real contact detail; the rest are
-  placeholders (`[phone number]`, `[office address]`) until real data is
-  supplied.
+  (`support@solinsys.com`) and the office address are real; the phone number is
+  withheld until the company confirms it (unset hides it rather than showing a
+  placeholder).
 - **Portfolio leads with real work.** PUMS (Post Office Uddokta Management
   System) is shown through screenshots captured from the running system, with
   no client organisation named. The remaining entries are concept projects
@@ -243,12 +243,12 @@ These must be replaced before launch — none of them have been invented:
 
 | Item                             | Where                                            | Current state                          |
 | -------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| Email, phone, office address     | `src/lib/data/site.ts` (`contact`) or env vars   | email = `support@solinsys.com` (real); `[phone number]` / `[office address]` |
+| Phone number                      | `src/lib/data/site.ts` (`contact`) or `NEXT_PUBLIC_CONTACT_PHONE` | pending confirmation — hidden until set (email and office address are real) |
 | Google Maps embed & link         | `NEXT_PUBLIC_MAPS_EMBED_URL`, `NEXT_PUBLIC_MAPS_LINK_URL` | empty — map hidden until set   |
 | Social media links               | `src/lib/data/site.ts` (`socials`)               | all `#`                                |
 | Portfolio projects               | `src/lib/data/projects.ts`                       | PUMS = real screenshots (`public/images/work/`); other entries flagged `demo: true`, illustrated with generated interface images |
 | Client testimonials              | `src/lib/data/testimonials.ts`                   | placeholder names (name + designation only, no organisation); flagged in the data model |
-| Legal review                     | `/privacy-policy`, `/terms-of-service`           | draft templates, marked for counsel; governing-law jurisdiction is `[jurisdiction to be confirmed]` |
+| Legal review                     | `/privacy-policy`, `/terms-of-service`           | draft templates pending counsel review; no governing-law clause until the jurisdiction is confirmed |
 | Contact form delivery            | `CONTACT_WEBHOOK_URL` / `CONTACT_RECIPIENT`      | not configured — logged only           |
 | Business hours                   | `src/lib/data/site.ts` (`contact.hours`)         | verify before launch                   |
 

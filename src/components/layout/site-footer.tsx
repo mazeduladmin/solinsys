@@ -110,10 +110,12 @@ export function SiteFooter() {
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-cyan/80" aria-hidden="true" />
                 <span>{contact.email}</span>
               </li>
-              <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-cyan/80" aria-hidden="true" />
-                <span>{contact.phone}</span>
-              </li>
+              {contact.phone && (
+                <li className="flex items-start gap-3">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-cyan/80" aria-hidden="true" />
+                  <span>{contact.phone}</span>
+                </li>
+              )}
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan/80" aria-hidden="true" />
                 <span>{contact.address}</span>
@@ -131,11 +133,6 @@ export function SiteFooter() {
               Start a Conversation
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
-
-            <p className="mt-4 text-[0.7rem] leading-relaxed text-white/35">
-              Support email is live; phone and office details are placeholders pending
-              final confirmation from the company.
-            </p>
           </div>
         </div>
 

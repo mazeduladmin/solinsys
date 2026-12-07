@@ -147,7 +147,9 @@ export function Contact() {
 
   const channels = [
     { icon: Mail, label: "Email", value: contact.email, href: contact.email.includes("@") ? `mailto:${contact.email}` : undefined },
-    { icon: Phone, label: "Phone", value: contact.phone, href: contact.phone.replace(/[^\d+]/g, "").length > 6 ? `tel:${contact.phone}` : undefined },
+    ...(contact.phone
+      ? [{ icon: Phone, label: "Phone", value: contact.phone, href: contact.phone.replace(/[^\d+]/g, "").length > 6 ? `tel:${contact.phone}` : undefined }]
+      : []),
     { icon: MapPin, label: "Office", value: contact.address, href: contact.mapsLinkUrl || undefined },
     { icon: Clock, label: "Hours", value: contact.hours },
   ];
@@ -190,8 +192,7 @@ export function Contact() {
                   Prefer to reach us directly?
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-white/55">
-                  Use whichever channel suits you. Our support email is live — phone and
-                  office details are placeholders pending confirmation.
+                  Use whichever channel suits you.
                 </p>
 
                 <ul className="mt-7 space-y-4">
@@ -244,9 +245,9 @@ export function Contact() {
                   ))}
                 </ul>
 
-                {/* Map */}
-                <div className="mt-7">
-                  {contact.mapsEmbedUrl ? (
+                {/* Map — rendered only once NEXT_PUBLIC_MAPS_EMBED_URL is set */}
+                {contact.mapsEmbedUrl && (
+                  <div className="mt-7">
                     <iframe
                       title="Office location map"
                       src={contact.mapsEmbedUrl}
@@ -254,17 +255,8 @@ export function Contact() {
                       referrerPolicy="no-referrer-when-downgrade"
                       className="h-44 w-full rounded-xl border border-white/10 grayscale-[0.3] contrast-[1.05]"
                     />
-                  ) : (
-                    <div className="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/18 bg-white/4 text-center">
-                      <MapPin className="h-5 w-5 text-cyan/80" aria-hidden="true" />
-                      <p className="px-6 text-[0.8rem] leading-relaxed text-white/50">
-                        Google Maps integration placeholder — set
-                        <span className="font-mono text-cyan/90"> NEXT_PUBLIC_MAPS_EMBED_URL</span>{" "}
-                        to display the office location.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </Reveal>

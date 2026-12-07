@@ -12,13 +12,13 @@ export const site = {
 } as const;
 
 /**
- * Contact details are intentionally left as configurable placeholders until
- * official information is supplied. Replace the values below (or override them
- * with environment variables) — every component reads from this single source.
+ * Contact details — every component reads from this single source.
+ * Email and office address are live; the phone number is pending final
+ * confirmation and stays hidden until NEXT_PUBLIC_CONTACT_PHONE is set.
  */
 export const contact = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "support@solinsys.com",
-  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "[phone number]",
+  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
   address:
     process.env.NEXT_PUBLIC_CONTACT_ADDRESS ??
     "F-18, Zakir Hossain Road, Mohammadpur, Dhaka",

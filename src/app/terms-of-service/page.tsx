@@ -28,12 +28,6 @@ export default function TermsOfServicePage() {
 
         <p className={`mt-4 text-sm ${p}`}>Last updated: December 2026</p>
 
-        <p className={`mt-6 rounded-xl border border-line bg-white p-4 text-sm italic ${p}`}>
-          Draft template — to be reviewed by legal counsel before publication. Phone and
-          office contact details are placeholders pending final confirmation (support
-          email: support@solinsys.com).
-        </p>
-
         <Link
           href="/"
           className={`link-underline mt-6 inline-block text-sm text-royal ${p}`}
@@ -132,22 +126,13 @@ export default function TermsOfServicePage() {
             not replace any specific terms agreed in an individual contract.
           </p>
 
-          <h2 className={h2}>Governing Law</h2>
-          <p className={p}>
-            These terms, and any dispute arising out of them or out of the use of
-            this website, are governed by the laws of [jurisdiction to be
-            confirmed]. The courts of that jurisdiction will have exclusive
-            competence to hear any such dispute, subject to any mandatory
-            consumer-protection rules that may apply.
-          </p>
-
           <h2 className={h2}>Contact</h2>
           <p className={p}>
             Questions about these terms can be directed to:
           </p>
           <ul className={`mt-3 list-disc space-y-1 pl-6 ${p}`}>
             <li>Email: {contact.email}</li>
-            <li>Phone: {contact.phone}</li>
+            {contact.phone && <li>Phone: {contact.phone}</li>}
             <li>Address: {contact.address}</li>
           </ul>
           <p className={`mt-3 ${p}`}>
